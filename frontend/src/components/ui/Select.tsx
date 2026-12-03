@@ -1,16 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { FieldLabel } from './FieldLabel'
 
 type SelectProps = ComponentPropsWithoutRef<'select'> & {
   id: string
   label: string
+  /** ラベルに「必須」の印を表示する */
+  requiredMark?: boolean
 }
 
-export function Select({ id, label, className, children, ...rest }: SelectProps) {
+export function Select({ id, label, requiredMark, className, children, ...rest }: SelectProps) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-bold tracking-wide text-brand-text">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id} label={label} requiredMark={requiredMark} />
       <select
         id={id}
         className={[

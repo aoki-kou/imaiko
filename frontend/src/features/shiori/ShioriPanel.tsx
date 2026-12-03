@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavIcon } from '../../components/ui/NavIcon'
 import type { Prefecture } from '../../constants/prefectures'
+import { PlacesLoadStatus } from '../places/PlacesLoadStatus'
 import type { Place } from '../places/placesApi'
 import type { PlaceCounts } from '../places/usePlaces'
 import { ShioriPrefecture } from './ShioriPrefecture'
@@ -82,23 +83,8 @@ export function ShioriPanel({
   }
 
   let content
-  if (loadError) {
-    content = (
-      <div className="pt-10">
-        <p role="alert" className="rounded-sm bg-brand-danger/10 px-3 py-2 text-sm text-brand-danger">
-          {loadError}
-        </p>
-        <button
-          type="button"
-          onClick={onReload}
-          className="mt-3 text-sm font-bold text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-brand-primary"
-        >
-          もう一度読み込む
-        </button>
-      </div>
-    )
-  } else if (places === null) {
-    content = <p className="pt-10 text-brand-muted">読み込み中です</p>
+  if (loadError || places === null) {
+    content = <PlacesLoadStatus loadError={loadError} onReload={onReload} className="pt-10" />
   } else if (selected) {
     content = (
       <ShioriPrefecture

@@ -1,16 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { FieldLabel } from './FieldLabel'
 
 type InputProps = ComponentPropsWithoutRef<'input'> & {
   id: string
   label: string
+  /** ラベルに「必須」の印を表示する */
+  requiredMark?: boolean
 }
 
-export function Input({ id, label, className, ...rest }: InputProps) {
+export function Input({ id, label, requiredMark, className, ...rest }: InputProps) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-bold tracking-wide text-brand-text">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id} label={label} requiredMark={requiredMark} />
       {/* 帳面に書き込むような下線だけの入力欄。フォーカス時は藍の線を太くする */}
       <input
         id={id}

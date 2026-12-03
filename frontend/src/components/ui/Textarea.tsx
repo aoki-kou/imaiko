@@ -1,16 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { FieldLabel } from './FieldLabel'
 
 type TextareaProps = ComponentPropsWithoutRef<'textarea'> & {
   id: string
   label: string
+  /** ラベルに「必須」の印を表示する */
+  requiredMark?: boolean
 }
 
-export function Textarea({ id, label, className, ...rest }: TextareaProps) {
+export function Textarea({ id, label, requiredMark, className, ...rest }: TextareaProps) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-bold tracking-wide text-brand-text">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id} label={label} requiredMark={requiredMark} />
       {/* 便箋のような罫線入りのメモ欄(ruled-paperは index.css で定義) */}
       <textarea
         id={id}

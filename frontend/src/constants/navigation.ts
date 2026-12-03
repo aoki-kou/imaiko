@@ -1,3 +1,6 @@
+import type { Location } from 'react-router-dom'
+import { formOriginState, readFormOrigin } from '../features/places/placeFormNavigation'
+
 /**
  * 共通ナビゲーションのメニュー定義。
  * PCの縦書きサイドバーとスマホの全画面メニューの両方がこの定義から描画される。
@@ -28,8 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'さがす',
     items: [
       { key: 'map', label: '地図', to: '/', icon: 'map', enabled: true },
-      // #19で全件一覧(/places)を実装したら表示する
-      { key: 'places', label: '行きたい場所', to: '/places', icon: 'pin', enabled: false },
+      { key: 'places', label: '行きたい場所', to: '/places', icon: 'pin', enabled: true },
     ],
   },
   {
@@ -59,11 +61,27 @@ export function getVisibleNavGroups(groups: NavGroup[] = NAV_GROUPS): NavGroup[]
 
 const PLACE_EDIT_PATH = /^\/places\/[^/]+\/edit$/
 
-/** 現在のパスに対応するメニュー項目(aria-currentを付ける項目)を返す */
-export function getCurrentNavKey(pathname: string): NavItemKey | null {
+/** 現在の画面に対応するメニュー項目(aria-currentを付ける項目)を返す */
+export function getCurrentNavKey(location: Pick<Location, 'pathname' | 'state'>): NavItemKey | null {
+  const { pathname } = location
   if (pathname === '/places/new') return 'add'
-  // 地図ホーム(/、/?prefecture=)と、しおりパネルから開く編集画面は「地図」とする
-  if (pathname === '/' || PLACE_EDIT_PATH.test(pathname)) return 'map'
-  // /places は#19で全件一覧を実装したら 'places' を返す(それまでは / へ転送される)
+  if (pathname === '/places') return 'places'
+  // 編集画面は、開いた画面(全件一覧 / 地図のしおりパネル)に合わせる。URLを直接開いた場合は「地図」
+  if (PLACE_EDIT_PATH.test(pathname)) return readFormOrigin(location.state)?.screen === 'places' ? 'places' : 'map'
+  // 地図ホーム(/、/?prefecture=)
+  if (pathname === '/') return 'map'
   return null
+}
+
+/**
+ * メニュー項目のリンクに渡す state。
+ * 「場所を追加」は、地図・全件一覧から開いたときに戻り先を記録する(キャンセルで元の画面へ1つ戻れるように)。
+ * すでに登録画面にいる場合は、今の記録を引き継ぐ(同じURLへのリンクは履歴を置き換えるため)。
+ */
+export function navLinkState(item: NavItem, location: Location): unknown {
+  if (item.key !== 'add') return undefined
+  if (location.pathname === item.to) return location.state
+  if (location.pathname === '/') return formOriginState('map', location)
+  if (location.pathname === '/places') return formOriginState('places', location)
+  return undefined
 }

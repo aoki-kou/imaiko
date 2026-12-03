@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { getCurrentNavKey, getVisibleNavGroups } from '../../constants/navigation'
+import { getCurrentNavKey, getVisibleNavGroups, navLinkState } from '../../constants/navigation'
 import type { NavItem } from '../../constants/navigation'
 import { NavIcon } from '../ui/NavIcon'
 import { BrandMark } from './BrandMark'
@@ -24,8 +24,8 @@ type MobileMenuProps = {
 export function MobileMenu({ id, open, onClose, returnFocusRef }: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const { pathname } = useLocation()
-  const currentKey = getCurrentNavKey(pathname)
+  const location = useLocation()
+  const currentKey = getCurrentNavKey(location)
   const groups = getVisibleNavGroups()
 
   useEffect(() => {
@@ -105,9 +105,11 @@ export function MobileMenu({ id, open, onClose, returnFocusRef }: MobileMenuProp
 }
 
 function MobileMenuItem({ item, current, onSelect }: { item: NavItem; current: boolean; onSelect: () => void }) {
+  const location = useLocation()
   return (
     <Link
       to={item.to}
+      state={navLinkState(item, location)}
       onClick={onSelect}
       aria-current={current ? 'page' : undefined}
       className={[
