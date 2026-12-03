@@ -3,8 +3,8 @@ import { mapHomePath } from '../features/shiori/useSelectedPrefecture'
 
 /**
  * 旧URL /places?prefecture=京都府 を /?prefecture=京都府 へ置き換えて転送する(旧URLには戻らない)。
- * クエリのない /places は、#19で全件一覧を実装するまで地図ホーム(/)へ転送する。
- * 存在しない都道府県名の場合も / へ転送する。
+ * 空・存在しない都道府県名の場合は / へ転送する。
+ * prefecture クエリがある場合だけ PlacesRoute から使われる(クエリのない /places は全件一覧を表示する)。
  */
 export function LegacyPlacesRedirect() {
   const [searchParams] = useSearchParams()

@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { createSearchParams, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import type { Location, NavigateOptions } from 'react-router-dom'
 import { isPrefecture } from '../../constants/prefectures'
 import type { Prefecture } from '../../constants/prefectures'
 
@@ -9,6 +10,33 @@ type ShioriLocationState = { openedFromMap?: boolean } | null
 /** 地図ホームで特定の都道府県を開くURL */
 export function mapHomePath(prefecture?: string | null): string {
   return prefecture && isPrefecture(prefecture) ? `/?${createSearchParams({ prefecture })}` : '/'
+}
+
+function readSelected(search: string): Prefecture | null {
+  const raw = new URLSearchParams(search).get('prefecture')
+  return raw !== null && isPrefecture(raw) ? raw : null
+}
+
+/**
+ * 地図ホームを表示中に、都道府県を選んだときの移動先と履歴の扱い。
+ * 未選択から開くときは履歴に追加し、開いたまま切り替えるときは置き換える(戻る1回で未選択の地図へ)。
+ * すでにその県を開いている場合は null(移動しない)。
+ * 地図での選択と、場所の登録・編集から地図へ戻ったときの県の切り替えの両方で使う。
+ */
+export function mapSelectionNavigation(
+  location: Location,
+  prefecture: Prefecture,
+): { to: string; options: NavigateOptions } | null {
+  const selected = readSelected(location.search)
+  if (prefecture === selected) return null
+  const openedFromMap = (location.state as ShioriLocationState)?.openedFromMap === true
+  return {
+    to: mapHomePath(prefecture),
+    options: {
+      replace: selected !== null,
+      state: { openedFromMap: selected === null ? true : openedFromMap } satisfies ShioriLocationState,
+    },
+  }
 }
 
 /**
@@ -32,14 +60,10 @@ export function useSelectedPrefecture() {
 
   const select = useCallback(
     (prefecture: Prefecture) => {
-      if (prefecture === selected) return
-      navigate(mapHomePath(prefecture), {
-        // 未選択から開くときは履歴に追加し、開いたまま切り替えるときは置き換える(戻る1回で未選択の地図へ)
-        replace: selected !== null,
-        state: { openedFromMap: selected === null ? true : openedFromMap } satisfies ShioriLocationState,
-      })
+      const next = mapSelectionNavigation(location, prefecture)
+      if (next) navigate(next.to, next.options)
     },
-    [navigate, selected, openedFromMap],
+    [navigate, location],
   )
 
   const clear = useCallback(() => {

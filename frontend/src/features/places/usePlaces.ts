@@ -19,6 +19,8 @@ export function countPlacesByPrefecture(places: Place[]): PlaceCounts {
 /**
  * ログインユーザーの場所を全件取得し、都道府県ごとの件数とあわせて返す。
  * バックエンドは変更せず、既存の GET /places(全件)をフロントエンドで集計する。
+ * APIは並び順を保証しないため、ID昇順(記した順)に並べ、地図のしおりパネルと全件一覧で表示順をそろえる。
+ * 画面を開くたびに取得し直すため、地図と全件一覧の件数は常に同じデータから計算される。
  */
 export function usePlaces() {
   const { token } = useAuth()
@@ -32,7 +34,7 @@ export function usePlaces() {
 
     fetchPlaces(token)
       .then((result) => {
-        if (!ignore) setPlaces(result)
+        if (!ignore) setPlaces([...result].sort((a, b) => a.id - b.id))
       })
       .catch((err) => {
         if (!ignore) setLoadError(err instanceof PlacesApiError ? err.errors[0] : '場所一覧の取得に失敗しました')
